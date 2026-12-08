@@ -193,6 +193,29 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://publicspeaking.es/psicologia.html"/>
   </url>
 
+  <!-- Training: MIND Psychological Safety -->
+  <url>
+    <loc>https://publicspeaking.es/formaciones/mind.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://publicspeaking.es/formaciones/mind.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://publicspeaking.es/en/training/mind.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://publicspeaking.es/pt/formacoes/mind.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://publicspeaking.es/formaciones/mind.html"/>
+  </url>
+  <url>
+    <loc>https://publicspeaking.es/en/training/mind.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://publicspeaking.es/formaciones/mind.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://publicspeaking.es/en/training/mind.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://publicspeaking.es/pt/formacoes/mind.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://publicspeaking.es/formaciones/mind.html"/>
+  </url>
+  <url>
+    <loc>https://publicspeaking.es/pt/formacoes/mind.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://publicspeaking.es/formaciones/mind.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://publicspeaking.es/en/training/mind.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://publicspeaking.es/pt/formacoes/mind.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://publicspeaking.es/formaciones/mind.html"/>
+  </url>
+
   <!-- Cookies -->
   <url>
     <loc>https://publicspeaking.es/cookies.html</loc>
