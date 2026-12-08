@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1A1210">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <title>Calendario de Adviento ⚙️🎄</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap');
+
+        :root {
+            --bronze-dark: #5C3D2E;
+            --bronze-gold: #B8860B;
+            --bronze-light: #D4A855;
+            --copper: #CD7F32;
+            --christmas-red: #C41E3A;
+            --christmas-red-dark: #8B0000;
+            --deep-green: #1B4332;
+            --pine-green: #2D6A4F;
+            --cream: #FFF8E7;
+            --cream-dark: #F5E6C8;
+            --bg: #1A1210;
+            --surface: #2C1F1A;
+            --gear-gray: #6B5B4F;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Playfair Display', Georgia, serif;
+            background: var(--bg);
+            color: var(--cream);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* === HEADER === */
+        .header {
+            text-align: center;
+            padding: 24px 16px 16px;
+            background: linear-gradient(180deg, var(--bg), var(--surface));
+        }
+        .header .gears { font-size: 20px; }
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--bronze-light);
+            letter-spacing: 1px;
+            margin: 4px 0;
+        }
+        .header .subtitle {
+            font-size: 14px;
+            color: var(--copper);
+            font-weight: 400;
+        }
+
+        /* === GRID === */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            padding: 12px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .day-card {
+            aspect-ratio: 0.85;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            border: 2px solid var(--bronze-gold);
+            background: radial-gradient(circle, var(--christmas-red-dark), var(--bronze-dark));
+            box-shadow: 0 4px 12px rgba(184, 134, 11, 0.2);
+        }
+        .day-card:active {
+            transform: scale(0.93);
+        }
+        .day-card .star { font-size: 10px; color: var(--bronze-light); }
+        .day-card .number {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--bronze-light);
+        }
+        .day-card .gear { font-size: 12px; color: var(--copper); }
+
+        /* Bloqueado */
+        .day-card.locked {
+            border-color: var(--gear-gray);
+            background: linear-gradient(135deg, rgba(107,91,79,0.3), var(--surface));
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            cursor: default;
+        }
+        .day-card.locked:active { transform: none; }
+        .day-card.locked .number {
+            font-size: 16px;
+            color: var(--gear-gray);
+        }
+        .day-card.locked .lock { font-size: 22px; }
+        .day-card.locked .unlock-date {
+            font-size: 10px;
+            color: rgba(107,91,79,0.6);
+        }
+
+        /* === MODAL (detalle del día) === */
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            animation: fadeIn 0.3s ease;
+        }
+        .overlay.active { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .detail {
+            background: linear-gradient(180deg, var(--bg), var(--surface), var(--bg));
+            border-radius: 20px;
+            border: 2px solid var(--bronze-gold);
+            max-width: 420px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 24px 20px;
+            text-align: center;
+            animation: slideUp 0.5s ease;
+            position: relative;
+        }
+
+        .detail .back-btn {
+            position: absolute;
+            top: 12px;
+            left: 16px;
+            background: none;
+            border: none;
+            color: var(--bronze-gold);
+            font-size: 24px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .detail .decor-top {
+            font-size: 18px;
+            color: var(--copper);
+            margin-bottom: 12px;
+        }
+        .detail .day-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--bronze-light);
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .detail .photo-frame {
+            border-radius: 16px;
+            border: 3px solid var(--bronze-gold);
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(184,134,11,0.15);
+            margin-bottom: 20px;
+        }
+        .detail .photo-frame img {
+            width: 100%;
+            max-height: 50vh;
+            display: block;
+            object-fit: contain;
+            background: #000;
+        }
+
+        .detail .separator {
+            font-size: 14px;
+            color: var(--gear-gray);
+            margin: 8px 0;
+        }
+
+        .detail .message-box {
+            background: rgba(92,61,46,0.6);
+            border: 1px solid rgba(205,127,50,0.5);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0;
+        }
+        .detail .message-box p {
+            font-size: 16px;
+            font-style: italic;
+            line-height: 1.6;
+            color: var(--cream);
+        }
+
+        .detail .decor-bottom {
+            font-size: 16px;
+            margin-top: 8px;
+        }
+        .detail .date {
+            font-size: 13px;
+            color: var(--gear-gray);
+            margin-top: 12px;
+        }
+
+        /* Scrollbar sutil */
+        .detail::-webkit-scrollbar { width: 4px; }
+        .detail::-webkit-scrollbar-thumb { background: var(--bronze-dark); border-radius: 2px; }
+
+        /* Vibración en card bloqueada */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        .day-card.locked.shake {
+            animation: shake 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="gears">⚙️ 🎄 ⚙️</div>
+    <h1>Calendario de Adviento</h1>
+    <div class="subtitle">24 días de amor y engranajes</div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="overlay" id="overlay" onclick="closeDetail(event)">
+    <div class="detail" id="detail" onclick="event.stopPropagation()">
+        <button class="back-btn" onclick="closeDetail()">&larr;</button>
+        <div class="decor-top">✦ ⚙ ✦</div>
+        <div class="day-title" id="detailTitle"></div>
+        <div class="photo-frame">
+            <img id="detailPhoto" src="" alt="Foto del día">
+        </div>
+        <div class="separator">⚙ ─────── ⚙</div>
+        <div class="message-box">
+            <p id="detailMessage"></p>
+        </div>
+        <div class="decor-bottom">🎄 ⚙ ❤️ ⚙ 🎄</div>
+        <div class="date" id="detailDate"></div>
+    </div>
+</div>
+
+<script>
+    // === DATOS ===
+    const START_DATE = new Date('2026-12-08T00:00:00-06:00'); // Medianoche CDMX
+    const MEXICO_TZ = 'America/Mexico_City';
+
+    const DAYS = [
+        { day: 1,  photo: '/leito-fotos/day_01.jpg', message: 'Por todas las aventuras que compartimos. Este es el comienzo de una más. 🎄' },
+        { day: 2,  photo: '/leito-fotos/day_02.jpg', message: 'Eres una pieza fundamental en el engranaje de mi vida. ⚙️' },
+        { day: 3,  photo: '/leito-fotos/day_03.jpg', message: 'Mi frijolito, hoy brillas más que todas las luces del árbol. ✨' },
+        { day: 4,  photo: '/leito-fotos/day_04.jpg', message: 'Como un reloj steampunk, nuestro tiempo juntos es una obra de arte. 🕰️' },
+        { day: 5,  photo: '/leito-fotos/day_05.jpg', message: 'Cinco razones para sonreír, y todas tienen que ver contigo. 😊' },
+        { day: 6,  photo: '/leito-fotos/day_06.jpg', message: 'Detrás de cada puerta hay un pedacito de nosotros. 🚪' },
+        { day: 7,  photo: '/leito-fotos/day_07.jpg', message: 'Una semana de magia. Y apenas empezamos, churri. 🌟' },
+        { day: 8,  photo: '/leito-fotos/day_08.jpg', message: 'Te quiero en los días fáciles, en los difíciles, y en todos los de en medio. 💚' },
+        { day: 9,  photo: '/leito-fotos/day_09.jpg', message: 'Nueve días, nueve motivos para quererte más. 💛' },
+        { day: 10, photo: '/leito-fotos/day_10.jpg', message: 'Diez engranes girando al ritmo de nosotros. ⚙️✨' },
+        { day: 11, photo: '/leito-fotos/day_11.jpg', message: 'Las mejores historias se escriben juntos, capítulo a capítulo. 📖' },
+        { day: 12, photo: '/leito-fotos/day_12.jpg', message: 'Mitad de camino. La mejor mitad viene contigo, mi frijolito. 🎁' },
+        { day: 13, photo: '/leito-fotos/day_13.jpg', message: 'Trece no es mala suerte cuando estamos juntos. 🍀' },
+        { day: 14, photo: '/leito-fotos/day_14.jpg', message: 'Como una locomotora de vapor, este amor no se detiene. 🚂' },
+        { day: 15, photo: '/leito-fotos/day_15.jpg', message: 'Churri, quince días de luz en la temporada más bonita. 💡' },
+        { day: 16, photo: '/leito-fotos/day_16.jpg', message: 'Cada día contigo es un regalo que no necesita envoltura. 🎀' },
+        { day: 17, photo: '/leito-fotos/day_17.jpg', message: 'En el taller de la vida, lo mejor que estoy construyendo es esto contigo. 🔧' },
+        { day: 18, photo: '/leito-fotos/day_18.jpg', message: 'Dieciocho sonrisas compartidas. Van por muchas más. 😄' },
+        { day: 19, photo: '/leito-fotos/day_19.jpg', message: 'Las cosas más valiosas no se compran, se viven. Y tú eres una de ellas. 💎' },
+        { day: 20, photo: '/leito-fotos/day_20.jpg', message: 'Te quiero, frijolito. Así de simple, así de enorme. 🌿' },
+        { day: 21, photo: '/leito-fotos/day_21.jpg', message: 'El solsticio más luminoso es el que paso contigo. ☀️' },
+        { day: 22, photo: '/leito-fotos/day_22.jpg', message: 'Casi llegamos. La emoción crece como vapor a presión. 💨🔥' },
+        { day: 23, photo: '/leito-fotos/day_23.jpg', message: 'Churri, mañana cerramos el año juntos. El corazón ya no aguanta tanta felicidad. 💗' },
+        { day: 24, photo: '/leito-fotos/day_24.jpg', message: 'Por muchos más momentos como estos. Feliz Año Nuevo, mi amor. 🎄❤️' },
+    ];
+
+    // === LÓGICA DE DESBLOQUEO ===
+    function getTodayInMexico() {
+        const now = new Date();
+        const mexicoStr = now.toLocaleDateString('en-CA', { timeZone: MEXICO_TZ }); // YYYY-MM-DD
+        return new Date(mexicoStr + 'T00:00:00');
+    }
+
+    function getUnlockDate(dayNumber) {
+        const d = new Date('2026-12-08T00:00:00');
+        d.setDate(d.getDate() + (dayNumber - 1));
+        return d;
+    }
+
+    function isDayUnlocked(dayNumber) {
+        const today = getTodayInMexico();
+        const unlock = getUnlockDate(dayNumber);
+        return today >= unlock;
+    }
+
+    function formatDate(dayNumber) {
+        const d = getUnlockDate(dayNumber);
+        return `${d.getDate()} de diciembre, 2026`;
+    }
+
+    // === RENDER GRID ===
+    function renderGrid() {
+        const grid = document.getElementById('grid');
+        grid.innerHTML = '';
+
+        DAYS.forEach(day => {
+            const card = document.createElement('div');
+            const unlocked = isDayUnlocked(day.day);
+            card.className = 'day-card' + (unlocked ? '' : ' locked');
+
+            if (unlocked) {
+                card.innerHTML = `
+                    <span class="star">✦</span>
+                    <span class="number">${day.day}</span>
+                    <span class="gear">⚙</span>
+                `;
+                card.onclick = () => openDetail(day);
+            } else {
+                const unlockDate = getUnlockDate(day.day);
+                card.innerHTML = `
+                    <span class="lock">🔒</span>
+                    <span class="number">${day.day}</span>
+                    <span class="unlock-date">${unlockDate.getDate()} dic</span>
+                `;
+                card.onclick = () => {
+                    card.classList.add('shake');
+                    setTimeout(() => card.classList.remove('shake'), 300);
+                };
+            }
+
+            grid.appendChild(card);
+        });
+    }
+
+    // === DETALLE ===
+    function openDetail(day) {
+        document.getElementById('detailTitle').textContent = `— Día ${day.day} —`;
+        document.getElementById('detailPhoto').src = day.photo;
+        document.getElementById('detailPhoto').alt = `Foto del día ${day.day}`;
+        document.getElementById('detailMessage').textContent = day.message;
+        document.getElementById('detailDate').textContent = formatDate(day.day);
+        document.getElementById('overlay').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeDetail(event) {
+        if (event && event.target !== document.getElementById('overlay')) return;
+        document.getElementById('overlay').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    // Cerrar con Escape
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeDetail();
+    });
+
+    // === INIT ===
+    renderGrid();
+
+    // Registrar service worker
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+</script>
+
+</body>
+</html>
