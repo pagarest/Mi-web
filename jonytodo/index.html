@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a0a2e">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <title>Calendario de Adviento 🎭✨</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Dancing+Script:wght@700&display=swap');
+
+        :root {
+            --neon-pink: #FF2D95;
+            --neon-pink-dark: #C4005A;
+            --hot-magenta: #FF69B4;
+            --purple-deep: #1a0a2e;
+            --purple-mid: #2D1B69;
+            --purple-light: #7B4FFF;
+            --gold-bright: #FFD700;
+            --gold-soft: #FFEC8B;
+            --teal-pop: #00E5FF;
+            --white: #FFFFFF;
+            --white-soft: #F0E6FF;
+            --gray-muted: #8B7FA8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--purple-deep);
+            color: var(--white);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* === HEADER === */
+        .header {
+            text-align: center;
+            padding: 24px 16px 16px;
+            background: linear-gradient(180deg, var(--purple-deep), var(--purple-mid));
+        }
+        .header .emoji-row { font-size: 22px; }
+        .header h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--neon-pink), var(--gold-bright), var(--teal-pop));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 4px 0;
+        }
+        .header .subtitle {
+            font-size: 13px;
+            color: var(--hot-magenta);
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* === GRID === */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            padding: 12px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .day-card {
+            aspect-ratio: 0.85;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            border: 2px solid var(--neon-pink);
+            background: linear-gradient(135deg, var(--purple-mid), var(--neon-pink-dark));
+            box-shadow: 0 4px 16px rgba(255, 45, 149, 0.25), inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+        .day-card:active {
+            transform: scale(0.93);
+        }
+        .day-card .sparkle { font-size: 10px; }
+        .day-card .number {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(180deg, var(--gold-bright), var(--gold-soft));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .day-card .star-bottom { font-size: 12px; }
+
+        /* Bloqueado */
+        .day-card.locked {
+            border-color: var(--gray-muted);
+            background: linear-gradient(135deg, rgba(43,27,105,0.5), rgba(26,10,46,0.8));
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            cursor: default;
+        }
+        .day-card.locked:active { transform: none; }
+        .day-card.locked .number {
+            font-size: 16px;
+            font-weight: 600;
+            background: none;
+            -webkit-text-fill-color: var(--gray-muted);
+            color: var(--gray-muted);
+        }
+        .day-card.locked .lock { font-size: 22px; }
+        .day-card.locked .unlock-date {
+            font-size: 10px;
+            color: rgba(139,127,168,0.6);
+        }
+
+        /* === MODAL === */
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(26,10,46,0.92);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            animation: fadeIn 0.3s ease;
+        }
+        .overlay.active { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .detail {
+            background: linear-gradient(180deg, var(--purple-deep), var(--purple-mid), var(--purple-deep));
+            border-radius: 24px;
+            border: 2px solid var(--neon-pink);
+            box-shadow: 0 0 30px rgba(255,45,149,0.3), 0 0 60px rgba(123,79,255,0.15);
+            max-width: 420px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 24px 20px;
+            text-align: center;
+            animation: slideUp 0.5s ease;
+            position: relative;
+        }
+
+        .detail .back-btn {
+            position: absolute;
+            top: 12px;
+            left: 16px;
+            background: none;
+            border: none;
+            color: var(--neon-pink);
+            font-size: 24px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .detail .decor-top {
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+        .detail .day-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--neon-pink), var(--gold-bright));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+        }
+
+        .detail .photo-frame {
+            border-radius: 16px;
+            border: 3px solid var(--neon-pink);
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(255,45,149,0.25);
+            margin-bottom: 20px;
+        }
+        .detail .photo-frame img {
+            width: 100%;
+            max-height: 50vh;
+            display: block;
+            object-fit: contain;
+            background: #000;
+        }
+
+        .detail .separator {
+            font-size: 14px;
+            color: var(--gray-muted);
+            margin: 8px 0;
+            letter-spacing: 4px;
+        }
+
+        .detail .message-box {
+            background: rgba(45,27,105,0.6);
+            border: 1px solid rgba(255,45,149,0.3);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 16px 0;
+        }
+        .detail .message-box p {
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 1.7;
+            color: var(--white-soft);
+        }
+
+        .detail .decor-bottom {
+            font-size: 16px;
+            margin-top: 8px;
+        }
+        .detail .date {
+            font-size: 13px;
+            color: var(--gray-muted);
+            margin-top: 12px;
+        }
+
+        .detail::-webkit-scrollbar { width: 4px; }
+        .detail::-webkit-scrollbar-thumb { background: var(--purple-light); border-radius: 2px; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        .day-card.locked.shake {
+            animation: shake 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="emoji-row">🎭 ✨ 🎤</div>
+    <h1>& Calendario de Adviento</h1>
+    <div class="subtitle">24 días de amistad épica</div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="overlay" id="overlay" onclick="closeDetail(event)">
+    <div class="detail" id="detail" onclick="event.stopPropagation()">
+        <button class="back-btn" onclick="closeDetail()">&larr;</button>
+        <div class="decor-top">✨ 🎭 ✨</div>
+        <div class="day-title" id="detailTitle"></div>
+        <div class="photo-frame">
+            <img id="detailPhoto" src="" alt="Foto del día">
+        </div>
+        <div class="separator">★ ── ✦ ── ★</div>
+        <div class="message-box">
+            <p id="detailMessage"></p>
+        </div>
+        <div class="decor-bottom">🎤 💜 🎭 💜 🎤</div>
+        <div class="date" id="detailDate"></div>
+    </div>
+</div>
+
+<script>
+    const START_DATE = new Date('2026-12-08T00:00:00-06:00');
+    const MEXICO_TZ = 'America/Mexico_City';
+
+    const DAYS = [
+        { day: 1,  photo: '/jony-fotos/day_01.jpg', message: 'Cosito, esta es nuestra historia en 24 actos. Que suba el telón. 🎭' },
+        { day: 2,  photo: '/jony-fotos/day_02.jpg', message: 'No necesito un escenario para saber que contigo todo es mejor. 🌟' },
+        { day: 3,  photo: '/jony-fotos/day_03.jpg', message: 'Tres días de recordarte lo mucho que te quiero, grandullón style. ✨' },
+        { day: 4,  photo: '/jony-fotos/day_04.jpg', message: 'Nuestra amistad es como un musical: intensa, bonita y llena de momentos épicos. 🎶' },
+        { day: 5,  photo: '/jony-fotos/day_05.jpg', message: 'Cinco estrellas le doy a esta amistad. Sin duda el mejor show de mi vida. ⭐' },
+        { day: 6,  photo: '/jony-fotos/day_06.jpg', message: 'Cosito, si la vida es un escenario, tú eres mi coprotagonista favorito. 🎤' },
+        { day: 7,  photo: '/jony-fotos/day_07.jpg', message: 'Una semana de recordar por qué eres de las mejores personas que conozco. 💚' },
+        { day: 8,  photo: '/jony-fotos/day_08.jpg', message: 'Ojalá todo el mundo tuviera un amigo como tú. Yo tengo esa suerte. 🍀' },
+        { day: 9,  photo: '/jony-fotos/day_09.jpg', message: 'Nueve días y el corazón ya no cabe de tanto quererte, cosito. 💛' },
+        { day: 10, photo: '/jony-fotos/day_10.jpg', message: 'Si nuestra amistad fuera una canción, sería un hit que no deja de sonar. 🎵' },
+        { day: 11, photo: '/jony-fotos/day_11.jpg', message: 'Contigo aprendí que la familia también se elige. Y yo te elegí. 💙' },
+        { day: 12, photo: '/jony-fotos/day_12.jpg', message: 'Mitad del camino. Como en & Juliet: lo mejor siempre está por venir. 🌹' },
+        { day: 13, photo: '/jony-fotos/day_13.jpg', message: 'Trece no es mala suerte cuando tienes a tu cosito al lado. 🍀' },
+        { day: 14, photo: '/jony-fotos/day_14.jpg', message: 'Gracias por cada risa, cada abrazo y cada momento que no cambiaría por nada. 🤗' },
+        { day: 15, photo: '/jony-fotos/day_15.jpg', message: 'Quince días para decirte que lo nuestro ya es para siempre. Fdo: grandullón. 💪' },
+        { day: 16, photo: '/jony-fotos/day_16.jpg', message: 'No hay distancia, ni hora, ni mal día que pueda con esta amistad. 🌍' },
+        { day: 17, photo: '/jony-fotos/day_17.jpg', message: 'Cosito, eres de esas personas que hacen el mundo más bonito solo por existir. 🌻' },
+        { day: 18, photo: '/jony-fotos/day_18.jpg', message: 'Dieciocho sonrisas que te debo. Bueno, muchas más. Perdí la cuenta. 😂' },
+        { day: 19, photo: '/jony-fotos/day_19.jpg', message: 'Si pudiera escribirte un musical, se llamaría "& Cosito". Taquillazo seguro. 🎬' },
+        { day: 20, photo: '/jony-fotos/day_20.jpg', message: 'Te quiero muchísimo. Así, sin filtros. Punto. ❤️' },
+        { day: 21, photo: '/jony-fotos/day_21.jpg', message: 'Veintiún días de celebrar que la vida me puso al mejor amigo del mundo. 🏆' },
+        { day: 22, photo: '/jony-fotos/day_22.jpg', message: 'Casi llegamos al final. Pero lo nuestro no tiene último acto. 🎭✨' },
+        { day: 23, photo: '/jony-fotos/day_23.jpg', message: 'Mañana cerramos el año, cosito. Pero esta amistad no cierra nunca. 💫' },
+        { day: 24, photo: '/jony-fotos/day_24.jpg', message: 'Por muchas más aventuras, risas y abrazos. Te quiero, cosito. Feliz Año Nuevo. 🎆❤️' },
+    ];
+
+    function getTodayInMexico() {
+        const now = new Date();
+        const mexicoStr = now.toLocaleDateString('en-CA', { timeZone: MEXICO_TZ });
+        return new Date(mexicoStr + 'T00:00:00');
+    }
+
+    function getUnlockDate(dayNumber) {
+        const d = new Date('2026-12-08T00:00:00');
+        d.setDate(d.getDate() + (dayNumber - 1));
+        return d;
+    }
+
+    function isDayUnlocked(dayNumber) {
+        return true; // Versión sin bloqueo — todos los días desbloqueados
+    }
+
+    function formatDate(dayNumber) {
+        const d = getUnlockDate(dayNumber);
+        return `${d.getDate()} de diciembre, 2026`;
+    }
+
+    function renderGrid() {
+        const grid = document.getElementById('grid');
+        grid.innerHTML = '';
+
+        DAYS.forEach(day => {
+            const card = document.createElement('div');
+            const unlocked = isDayUnlocked(day.day);
+            card.className = 'day-card' + (unlocked ? '' : ' locked');
+
+            if (unlocked) {
+                card.innerHTML = `
+                    <span class="sparkle">✨</span>
+                    <span class="number">${day.day}</span>
+                    <span class="star-bottom">🎭</span>
+                `;
+                card.onclick = () => openDetail(day);
+            } else {
+                const unlockDate = getUnlockDate(day.day);
+                card.innerHTML = `
+                    <span class="lock">🔒</span>
+                    <span class="number">${day.day}</span>
+                    <span class="unlock-date">${unlockDate.getDate()} dic</span>
+                `;
+                card.onclick = () => {
+                    card.classList.add('shake');
+                    setTimeout(() => card.classList.remove('shake'), 300);
+                };
+            }
+
+            grid.appendChild(card);
+        });
+    }
+
+    function openDetail(day) {
+        document.getElementById('detailTitle').textContent = `— Día ${day.day} —`;
+        document.getElementById('detailPhoto').src = day.photo;
+        document.getElementById('detailPhoto').alt = `Foto del día ${day.day}`;
+        document.getElementById('detailMessage').textContent = day.message;
+        document.getElementById('detailDate').textContent = formatDate(day.day);
+        document.getElementById('overlay').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeDetail(event) {
+        if (event && event.target !== document.getElementById('overlay')) return;
+        document.getElementById('overlay').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeDetail();
+    });
+
+    renderGrid();
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+</script>
+
+</body>
+</html>
