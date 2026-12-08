@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /leito/
+Disallow: /leitotodo/
+Disallow: /jony/
+Disallow: /jonytodo/
 
 Sitemap: https://publicspeaking.es/sitemap.xml
